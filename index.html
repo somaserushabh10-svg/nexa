@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Polymorphic Data Vault</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="vault-container">
+        <!-- Animated Background -->
+        <div class="particle-field" id="particleField"></div>
+        
+        <!-- Header -->
+        <header class="vault-header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <div class="shard s1"></div>
+                    <div class="shard s2"></div>
+                    <div class="shard s3"></div>
+                    <div class="shard s4"></div>
+                </div>
+                <h1>Polymorphic Vault</h1>
+            </div>
+            <div class="status-indicator" id="statusIndicator">
+                <span class="status-dot"></span>
+                <span class="status-text">Disconnected</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="vault-main">
+            <!-- Login Panel -->
+            <section class="panel login-panel" id="loginPanel">
+                <div class="panel-header">
+                    <h2>Multi-Factor Authentication</h2>
+                    <p>Complete all security checks to access your vault</p>
+                </div>
+                
+                <form class="auth-form" id="loginForm">
+                    <!-- Factor 1: Credentials -->
+                    <div class="auth-factor">
+                        <div class="factor-header">
+                            <span class="factor-icon">🔐</span>
+                            <span class="factor-label">Factor 1: Credentials</span>
+                            <span class="factor-status" id="factor1Status">Pending</span>
+                        </div>
+                        <div class="factor-content">
+                            <div class="input-group">
+                                <input type="text" id="username" placeholder="Username" required>
+                                <span class="input-icon">👤</span>
+                            </div>
+                            <div class="input-group">
+                                <input type="password" id="password" placeholder="Password" required>
+                                <span class="input-icon">🔑</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Factor 2: TOTP -->
+                    <div class="auth-factor">
+                        <div class="factor-header">
+                            <span class="factor-icon">📱</span>
+                            <span class="factor-label">Factor 2: Authenticator</span>
+                            <span class="factor-status" id="factor2Status">Pending</span>
+                        </div>
+                        <div class="factor-content">
+                            <div class="input-group totp-input">
+                                <input type="text" id="totpCode" placeholder="000000" maxlength="6" pattern="[0-9]{6}">
+                                <span class="input-icon">🔢</span>
+                            </div>
+                            <p class="hint">Enter code from authenticator app (use any 6 digits for demo)</p>
+                        </div>
+                    </div>
+
+                    <!-- Factor 3: Context -->
+                    <div class="auth-factor">
+                        <div class="factor-header">
+                            <span class="factor-icon">🌍</span>
+                            <span class="factor-label">Factor 3: Context Verification</span>
+                            <span class="factor-status" id="factor3Status">Pending</span>
+                        </div>
+                        <div class="factor-content context-checks">
+                            <div class="context-item">
+                                <span class="context-icon">📍</span>
+                                <span class="context-label">Location</span>
+                                <span class="context-value" id="locationStatus">Checking...</span>
+                            </div>
+                            <div class="context-item">
+                                <span class="context-icon">💓</span>
+                                <span class="context-label">Biometric State</span>
+                                <div class="heart-rate-sim">
+                                    <input type="range" id="heartRate" min="60" max="120" value="72">
+                                    <span id="heartRateValue">72 BPM</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="auth-button" id="authButton">
+                        <span class="button-text">Authenticate</span>
+                        <span class="button-loader"></span>
+                    </button>
+                </form>
+                
+                <div class="demo-notice">
+                    <strong>Demo Mode:</strong> Username: demo | Password: demo123 | TOTP: any 6 digits
+                </div>
+            </section>
+
+            <!-- Vault Panel (Hidden until authenticated) -->
+            <section class="panel vault-panel hidden" id="vaultPanel">
+                <div class="panel-header">
+                    <h2>Secure Vault</h2>
+                    <button class="logout-btn" id="logoutBtn">
+                        <span>🚪</span> Logout & Wipe RAM
+                    </button>
+                </div>
+
+                <!-- Upload Zone -->
+                <div class="upload-zone" id="uploadZone">
+                    <div class="upload-content">
+                        <div class="upload-icon">
+                            <div class="shatter-animation">
+                                <span></span><span></span><span></span>
+                                <span></span><span></span><span></span>
+                            </div>
+                        </div>
+                        <p class="upload-text">Drop file to shatter into encrypted shards</p>
+                        <p class="upload-hint">or click to browse</p>
+                        <input type="file" id="fileInput" hidden>
+                    </div>
+                </div>
+
+                <!-- Shatter Progress -->
+                <div class="shatter-progress hidden" id="shatterProgress">
+                    <div class="progress-header">
+                        <span class="progress-icon">⚡</span>
+                        <span class="progress-text">Shattering file...</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="shard-visualization" id="shardViz">
+                        <!-- Dynamic shards appear here -->
+                    </div>
+                </div>
+
+                <!-- File List -->
+                <div class="file-list" id="fileList">
+                    <div class="file-list-header">
+                        <h3>Stored Files</h3>
+                        <button class="refresh-btn" id="refreshBtn">🔄 Refresh</button>
+                    </div>
+                    <div class="files-container" id="filesContainer">
+                        <!-- Files populate here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- File Viewer (Ghost Viewer) -->
+            <section class="panel viewer-panel hidden" id="viewerPanel">
+                <div class="viewer-header">
+                    <button class="back-btn" id="backBtn">← Back to Vault</button>
+                    <div class="viewer-status">
+                        <span class="ram-indicator">💾 RAM Only</span>
+                        <span class="volatile-warning">⚠️ Volatile - Will vanish on close</span>
+                    </div>
+                </div>
+                
+                <div class="viewer-content" id="viewerContent">
+                    <!-- File content rendered here -->
+                </div>
+
+                <div class="viewer-controls">
+                    <button class="close-file-btn" id="closeFileBtn">
+                        <span>💨</span> Close & Re-Shatter
+                    </button>
+                </div>
+
+                <!-- Shard Map Visualization -->
+                <div class="shard-map" id="shardMap">
+                    <h4>Live Shard Distribution</h4>
+                    <div class="shard-grid" id="shardGrid">
+                        <!-- Shard visualization -->
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Notification Toast -->
+        <div class="toast-container" id="toastContainer"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
